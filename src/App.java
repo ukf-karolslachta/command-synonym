@@ -12,6 +12,7 @@ import java.util.Map;
 
 public class App {
     private static final String COMMAND_END = "COMMAND_END";
+    private static final String COMMAND_END_LEGACY_TYPO = "COMMANDPEND";
 
     public static void main(String[] args) throws Exception {
         BufferedReader console = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -83,32 +84,27 @@ public class App {
 
     private static void runInteractiveMode(BufferedReader console) throws Exception {
         System.out.println("Interaktivny rezim.");
-        System.out.println("Zadaj cely vstup v povodnom formate zadania.");
-        System.out.println("Ked skoncis, napis na samostatny riadok " + COMMAND_END + ".");
+        System.out.println("Najprv zadavaj dvojice synonym vo formate: slovo1 slovo2");
+        System.out.println("Ked skoncis so synonymami, napis na samostatny riadok " + COMMAND_END + ".");
 
-        StringBuilder inputBuilder = new StringBuilder();
-        while (true) {
-            String line = console.readLine();
-            if (line == null) {
-                break;
-            }
-
-            if (COMMAND_END.equals(line.trim())) {
-                break;
-            }
-
-            inputBuilder.append(line).append('\n');
+        DisjointSet synonyms = new DisjointSet(16);
+        int synonymPairs = readPairs(console, synonyms, false);
+        if (synonymPairs == 0) {
+            System.out.println("Nebola zadana ziadna dvojica synonym.");
         }
 
-        String rawInput = inputBuilder.toString().trim();
-        if (rawInput.isEmpty()) {
-            System.out.println("Neboli zadane ziadne data na vyhodnotenie.");
+        List<String> results = new ArrayList<>();
+        int queryPairs = readPairs(console, synonyms, true, results);
+
+        if (queryPairs == 0) {
+            System.out.println("Neboli zadane ziadne dvojice na vyhodnotenie.");
             return;
         }
 
-        String output = solve(rawInput);
         System.out.println("Vyhodnotenie:");
-        System.out.print(output);
+        for (String result : results) {
+            System.out.println(result);
+        }
     }
 
     private static void printMenu() {
@@ -125,6 +121,63 @@ public class App {
                 .forEach(path -> files.add(path.getFileName().toString()));
         }
         return files;
+    }
+
+    private static int readPairs(BufferedReader console, DisjointSet synonyms, boolean evaluateQueries) throws IOException {
+        return readPairs(console, synonyms, evaluateQueries, new ArrayList<>());
+    }
+
+    private static int readPairs(
+        BufferedReader console,
+        DisjointSet synonyms,
+        boolean evaluateQueries,
+        List<String> results
+    ) throws IOException {
+        int pairCount = 0;
+
+        while (true) {
+            String line = console.readLine();
+            if (line == null) {
+                break;
+            }
+
+            String trimmedLine = line.trim();
+            if (trimmedLine.isEmpty()) {
+                continue;
+            }
+
+            if (isEndCommand(trimmedLine)) {
+                break;
+            }
+
+            String[] parts = trimmedLine.split("\\s+");
+            if (parts.length != 2) {
+                if (parts.length == 1) {
+                    System.out.println("Preskakujem riadok. Vstup obsahoval iba jedno slovo: " + line);
+                } else {
+                    System.out.println("Preskakujem riadok. Ocakavam presne 2 slova oddelene medzerou: " + line);
+                }
+                continue;
+            }
+
+            String first = normalize(parts[0]);
+            String second = normalize(parts[1]);
+
+            if (evaluateQueries) {
+                boolean areSynonyms = first.equals(second) || synonyms.connected(first, second);
+                results.add(areSynonyms ? "synonyms" : "different");
+            } else {
+                synonyms.union(first, second);
+            }
+
+            pairCount++;
+        }
+
+        return pairCount;
+    }
+
+    private static boolean isEndCommand(String line) {
+        return COMMAND_END.equalsIgnoreCase(line) || COMMAND_END_LEGACY_TYPO.equalsIgnoreCase(line);
     }
 
     private static String solve(String input) {

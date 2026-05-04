@@ -10,7 +10,7 @@ Java riesenie zadania, ktore rozhoduje, ci su dve slova synonymami podla zadanyc
 Program po spusteni ponukne 2 rezimy:
 
 - nacitanie vstupu zo suboru
-- rucne zadanie vstupu do konzoly ukoncene prikazom `COMMAND_END`
+- rucne zadanie dvojic slov do konzoly ukoncene prikazom `COMMAND_END`
 
 ## Struktura projektu
 
@@ -52,7 +52,14 @@ V projekte je pripraveny aj ukazkovy subor [input.txt](/Users/karolslachta/devel
 
 ## Interaktivny rezim
 
-Po vybere moznosti `2` zadavas cely vstup v povodnom formate zadania. Ked skoncis, na samostatny riadok napises `COMMAND_END`.
+Po vybere moznosti `2` program funguje v dvoch krokoch:
+
+- najprv zadavas synonymicke dvojice vo formate `slovo1 slovo2`
+- potom zadavas dvojice slov, ktore chces vyhodnotit
+
+Kazdu cast ukoncis samostatnym riadkom `COMMAND_END`.
+
+Program akceptuje aj bezny preklep `COMMANDPEND`, aby sa interaktivny rezim zbytocne nezasekol.
 
 Priklad:
 
@@ -61,38 +68,32 @@ Vyber rezim:
 1 - nacitat vstup zo suboru
 2 - zadat vstup rucne v konzole
 2
-2
-4
 big large
 large huge
 small little
-apple banana
-6
-same same
-big huge
-huge big
-apple peach
-big tall
-peach PEACH
-5
-wood FORest
-meadoW PrAirIe
-WOOD Lumber
-lumber forest
-lumber forest
-2
-wood LUMBER
-mEADOw fire
 COMMAND_END
+big huge
+apple peach
+same SAME
+COMMAND_END
+Vyhodnotenie:
+synonyms
+different
+synonyms
 ```
 
-## Poznamka
+Program v tomto rezime neocakava cisla ako `T`, `N` alebo `Q`.
 
-Ak chces stale pouzit presmerovanie zo suboru bez menu, to uz tato verzia programu nerobi. Vstup sa teraz vybera interaktivne po starte.
+Ak zadas riadok v zlom formate, program ho preskoci a vypise upozornenie.
 
-## Priklad
+## Povodny format zadania
 
-Vstup:
+Ak chces pouzit povodny format vstupu zo zadania:
+
+- pouzi rezim `1`
+- vyber `.txt` subor, napr. [input.txt](/Users/karolslachta/developmnet/Java_interview_synonyms/input.txt)
+
+Priklad vstupu v subore:
 
 ```text
 2
